@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>D2 System architecture</title><style>
+@font-face{font-family:"Open Sans";src:url(../assets/OpenSans-latin.woff2) format("woff2");font-weight:300 800;font-style:normal;
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Open Sans";src:url(../assets/OpenSans-latin-ext.woff2) format("woff2");font-weight:300 800;font-style:normal;
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Roboto Mono";src:url(../assets/RobotoMono-latin.woff2) format("woff2");font-weight:400 600;font-style:normal}
+*{box-sizing:border-box}
+html,body{width:720px;height:auto;overflow:visible;display:block;background:#fff;margin:0}
+body{font:13px/1.4 "Open Sans",Arial,sans-serif;color:#181f25;padding:0;-webkit-font-smoothing:antialiased}
+.dg{width:720px;padding:12px 2px 2px}
+.ttl{font-size:15px;font-weight:700;color:#002244;margin:0 0 2px}
+.cap{font-size:11.5px;color:#586e84;margin:0 0 10px}
+.b{border:1px solid #bdccdb;border-radius:6px;background:#fff;padding:7px 9px}
+.b b{display:block;color:#002244;font-size:13px}
+.b small{display:block;color:#4b5e71;font-size:11.5px;line-height:1.35;margin-top:1px}
+.b.blue{background:#e9f7fd;border-color:#a3daff} .b.teal{background:#e6fcff;border-color:#8fdbe6}
+.b.purple{background:#f6ecff;border-color:#d9b8f5} .b.yellow{background:#fff7e6;border-color:#fed881}
+.b.green{background:#e1f4eb;border-color:#b5e3ce} .b.grey{background:#f5f7f9;border-color:#d4dee8}
+.b.navy{background:#002244;border-color:#002244;color:#fff} .b.navy b{color:#fff} .b.navy small{color:#cde7f9}
+.b.dash{border-style:dashed}
+.b.red{background:#fdf2f2;border-color:#f6bcbf}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:9px;padding:0 7px;line-height:18px;white-space:nowrap}
+.tag.p{background:#e6fcff;color:#015e6a} .tag.c{background:#e9f7fd;color:#00538a} .tag.m{background:#f1e1ff;color:#5c01ac}
+.tag.r{background:#e7edf3;color:#3d4c5c} .tag.y{background:#fff7e6;color:#896001;border:1px solid #fed881} .tag.g{background:#e1f4eb;color:#1f513a}
+.arrow{display:flex;justify-content:center;color:#8a9db1;height:16px}
+.arrow svg{width:16px;height:16px}
+.row{display:flex;gap:8px} .col{display:flex;flex-direction:column;gap:8px} .f1{flex:1 1 0;min-width:0}
+.zone{border:1.5px solid #0071bc;border-radius:10px;background:#f6fcff;padding:22px 10px 10px;position:relative}
+.zone > .zl{position:absolute;top:-9px;left:12px;background:#0071bc;color:#fff;font-size:10.5px;font-weight:700;border-radius:9px;padding:0 9px;line-height:18px;letter-spacing:.02em}
+.zone.out{border-color:#b27c00;background:#fffdf6} .zone.out > .zl{background:#b27c00}
+.zone.gr{border-color:#8a9db1;background:#f5f7f9} .zone.gr > .zl{background:#586e84}
+.mono{font-family:"Roboto Mono",monospace;font-size:11px}
+.num{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#0071bc;color:#fff;font-size:11px;font-weight:700;flex:none}
+.num.t{background:#017d8d} .num.g{background:#586e84} .num.pu{background:#763ba9}
+table.sw{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;line-height:1.36}
+table.sw th{font-size:12.5px;font-weight:700;padding:6px 8px;text-align:left;color:#fff}
+table.sw th.s{background:#002244;border-radius:6px 0 0 0} table.sw th.p{background:#017d8d} table.sw th.c{background:#0071bc}
+table.sw th.m{background:#763ba9} table.sw th.r{background:#586e84;border-radius:0 6px 0 0}
+table.sw td{padding:6px 8px;vertical-align:top;border-bottom:1px solid #dae3eb;border-right:1px solid #e7edf3}
+table.sw td.s{background:#f5f7f9;font-weight:700;color:#002244;border-left:1px solid #dae3eb;white-space:nowrap}
+table.sw td.p{background:#f4feff} table.sw td.c{background:#f6fcff} table.sw td.m{background:#fbf6ff} table.sw td.r{background:#fafbfc;color:#4b5e71}
+table.sw td.none{color:#8a9db1}
+table.sw tr.gt td{background:#fff7e6;border:1px solid #fed881;color:#473201;font-weight:600;padding:7px 10px}
+table.sw tr.fin td.s{background:#e6fcff}
+</style></head><body><div class="dg">
+<div class="row" style="justify-content:center;gap:6px;margin-bottom:2px">
+  <span class="tag p">Committee chair and members</span><span class="tag p">Bank procurement specialists</span><span class="tag p">Administrators</span><span class="tag p">Reviewers</span>
+</div>
+<div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M6 13l6 6 6-6"/></svg></div>
+<div class="row" style="align-items:stretch">
+  <div class="zone f1 col" style="gap:6px">
+    <span class="zl">The Bank's Google Cloud project · Jakarta region</span>
+    <div class="row"><div class="b grey f1"><b>Sign-in</b><small>Named accounts. Roles. A user sees only assigned tenders.</small></div><div class="b navy f1"><b>Workspace</b><small>One web application: tender view, bid view, review queues, report.</small></div><div class="b navy f1"><b>Evaluation service</b><small>The documented interface behind the workspace. STEP connects here later.</small></div></div>
+    <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M6 13l6 6 6-6"/></svg></div>
+    <div class="row"><div class="b blue f1"><b>Intake</b><small>Fingerprints, scan quality, hidden text, document types.</small></div><div class="b blue f1"><b>Reading service</b><small>Page to values. Three reads, OCR cross-check, format and sum checks.</small></div><div class="b blue f1"><b>Rule engine</b><small>Checks, price steps, scores. Fixed code with tests.</small></div><div class="b blue f1"><b>Report builder</b><small>Draft report, exports, quality summary.</small></div></div>
+    <div class="row"><div class="b grey f1"><b>Job queue</b><small>One job a page. Status, retries, resume.</small></div><div class="b purple f1" style="flex:2"><b>Model gateway</b><small>One interface for every model call. The model is a setting of the tender. Fixed output structure. Every call logged with the page fingerprint and the processing location.</small></div></div>
+    <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M6 13l6 6 6-6"/></svg></div>
+    <div class="row"><div class="b green f1"><b>File store</b><small>Bid files and page images, encrypted.</small></div><div class="b green f1"><b>Record store</b><small>Rule sets, readings, determinations, rulings.</small></div><div class="b green f1"><b>Log</b><small>Only grows. Each entry carries the fingerprint of the one before.</small></div><div class="b green f1"><b>Ground truth</b><small>Kept apart from anything a model sees.</small></div></div>
+    <div class="b purple dash"><b>Gemma 4 on GPUs in this project <span class="tag y">option</span></b><small>Pages never leave Indonesia. Not used until it passes the reading test on scanned pages.</small></div>
+  </div>
+  <div class="col" style="width:176px;justify-content:center;gap:6px">
+    <div class="row" style="align-items:center;gap:4px;justify-content:flex-start;margin:0 0 10px -6px"><svg viewBox="0 0 24 24" width="16" height="16" style="flex:none" fill="none" stroke="#8a9db1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg><span style="font-size:11px;color:#896001;font-weight:600;line-height:1.25">pages sent for reading and comparing</span></div>
+    <div class="zone out col" style="gap:6px">
+      <span class="zl">Outside Indonesia</span>
+      <div class="b purple"><b>Gemini 4 Neon <span class="tag g">proposed for now</span></b><small>Hosted by Google Cloud. Processed in the US or EU multi-region. Prompts and responses may be logged for up to 30 days to monitor abuse. Not used for training.</small></div>
+    </div>
+    <div style="font-size:11px;color:#586e84;line-height:1.3">Files, readings, rulings and the log stay in Jakarta whichever model is used.</div>
+  </div>
+</div>
+<div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M6 11l6-6 6 6"/></svg></div>
+<div class="zone gr row" style="gap:6px;padding-top:16px;margin-top:6px">
+  <span class="zl">Comes from outside the workspace</span>
+  <div class="b  f1"><b>The tender's documents</b><small>Bidding document, addenda, specification sheet. Loaded once.</small></div><div class="b  f1"><b>Debarment lists</b><small>World Bank, ADB, AIIB. Loaded by a named person, with the list date.</small></div><div class="b  f1"><b>Exchange rates</b><small>Entered by a named person, with source and date.</small></div><div class="b dash f1"><b>STEP</b><small>Later, through the documented interface.</small></div>
+</div></div></body></html>
